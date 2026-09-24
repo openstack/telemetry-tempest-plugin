@@ -55,25 +55,15 @@ class PrometheusGabbiTest(manager.ScenarioTest):
             raise cls.skipException("%s support is required" %
                                     name.capitalize())
 
-    @staticmethod
-    def _get_endpoint(auth, service):
+    def _get_endpoint(self, auth_data, service):
         opt_section = getattr(config.CONF, service)
-        endpoint_type = opt_section.endpoint_type
-        if endpoint_type.endswith("URL"):
-            endpoint_type = endpoint_type[:-3]
-        catalog = auth[1]['catalog']
-        endpoints = [e['endpoints'] for e in catalog
-                     if e['type'] == opt_section.catalog_type]
-        if not endpoints:
-            raise Exception("%s endpoint not found" %
-                            opt_section.catalog_type)
-        endpoints = [e['url'] for e in endpoints[0]
-                     if e['interface'] == endpoint_type]
-        if not endpoints:
-            raise Exception("%s interface not found for endpoint %s" %
-                            (endpoint_type,
-                             opt_section.catalog_type))
-        return endpoints[0].rstrip('/')
+        filters = {
+            'endpoint_type': opt_section.endpoint_type,
+            'region': opt_section.region or config.CONF.identity.region,
+            'service': opt_section.catalog_type,
+        }
+        return self.os_primary.auth_provider.base_url(
+            filters, auth_data).rstrip('/')
 
     @classmethod
     def resource_cleanup(cls):
@@ -126,7 +116,9 @@ class PrometheusGabbiTest(manager.ScenarioTest):
             return prefix_query
 
     def _prep_test(self, filename):
-        auth = self.os_primary.auth_provider.get_auth()
+        admin_token, _ = self.os_admin.auth_provider.get_auth()
+        token, _ = auth_data = self.os_primary.auth_provider.get_auth()
+
         # NOTE(marihan): This is being used in prometheus query as heat is
         # using the last 7 digits from stack_name to create the autoscaling
         # resources.
@@ -136,13 +128,14 @@ class PrometheusGabbiTest(manager.ScenarioTest):
             + config.CONF.telemetry.prometheus_scrape_interval)
         query = self._prep_query(prometheus_rate_duration, resource_prefix)
         os.environ.update({
-            "USER_TOKEN": auth[0],
+            "USER_TOKEN": token,
             "AODH_THRESHOLD": str(config.CONF.telemetry.alarm_threshold),
             "SCALEDOWN_THRESHOLD":
             str(config.CONF.telemetry.scaledown_alarm_threshold),
-            "AODH_SERVICE_URL": self._get_endpoint(auth, "alarming_plugin"),
-            "HEAT_SERVICE_URL": self._get_endpoint(auth, "heat_plugin"),
-            "NOVA_SERVICE_URL": self._get_endpoint(auth, "compute"),
+            "AODH_SERVICE_URL":
+            self._get_endpoint(auth_data, "alarming_plugin"),
+            "HEAT_SERVICE_URL": self._get_endpoint(auth_data, "heat_plugin"),
+            "NOVA_SERVICE_URL": self._get_endpoint(auth_data, "compute"),
             "SG_CORE_SERVICE_URL":
             config.CONF.telemetry.sg_core_service_url,
             "CEILOMETER_POLLING_INTERVAL":

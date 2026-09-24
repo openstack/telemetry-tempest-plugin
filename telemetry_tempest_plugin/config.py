@@ -129,6 +129,12 @@ alarming_opts = [
                choices=['public', 'admin', 'internal',
                         'publicURL', 'adminURL', 'internalURL'],
                help="The endpoint type to use for the alarming service."),
+    cfg.StrOpt('region',
+               default='',
+               help="The alarming region name to use. If empty, the value "
+                    "of identity.region is used instead. If no such region "
+                    "is found in the service catalog, the first found one is "
+                    "used."),
     cfg.BoolOpt('create_alarms',
                 default=True,
                 help="If create alarms dynamically before testing."),
@@ -143,4 +149,10 @@ metric_opts = [
                choices=['public', 'admin', 'internal',
                         'publicURL', 'adminURL', 'internalURL'],
                help="The endpoint type to use for the metric service."),
+    cfg.StrOpt('region',
+               default='',
+               help="The metric region name to use. If empty, the value "
+                    "of identity.region is used instead. If no such region "
+                    "is found in the service catalog, the first found one is "
+                    "used."),
 ]
