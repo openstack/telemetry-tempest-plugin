@@ -15,8 +15,6 @@ from tempest.lib.common.utils import data_utils
 from tempest.lib import exceptions as lib_exc
 import tempest.test
 
-from telemetry_tempest_plugin.aodh.service import client
-
 CONF = config.CONF
 
 
@@ -24,7 +22,6 @@ class BaseAlarmingTest(tempest.test.BaseTestCase):
     """Base test case class for all Alarming API tests."""
 
     credentials = ['primary']
-    client_manager = client.Manager
 
     @classmethod
     def skip_checks(cls):
@@ -35,7 +32,7 @@ class BaseAlarmingTest(tempest.test.BaseTestCase):
     @classmethod
     def setup_clients(cls):
         super(BaseAlarmingTest, cls).setup_clients()
-        cls.alarming_client = cls.os_primary.alarming_client
+        cls.alarming_client = cls.os_primary.alarming.AlarmingClient()
 
     @classmethod
     def resource_setup(cls):
@@ -72,5 +69,5 @@ class BaseAlarmingAdminTest(BaseAlarmingTest):
     @classmethod
     def setup_clients(cls):
         super(BaseAlarmingAdminTest, cls).setup_clients()
-        cls.alarming_client = cls.os_primary.alarming_client
-        cls.admin_client = cls.os_admin.alarming_client
+        cls.alarming_client = cls.os_primary.alarming.AlarmingClient()
+        cls.admin_client = cls.os_admin.alarming.AlarmingClient()

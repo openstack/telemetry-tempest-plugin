@@ -58,3 +58,14 @@ class TelemetryTempestPlugin(plugins.TempestPlugin):
                  tempest_config.alarming_opts),
                 (tempest_config.metric_group.name,
                  tempest_config.metric_opts)]
+
+    def get_service_clients(self):
+        alarming_config = config.service_client_config('alarming_plugin')
+        alarming_params = {
+            'name': 'alarming',
+            'service_version': 'alarming.v2',
+            'module_path': 'telemetry_tempest_plugin.services.alarming.v2',
+            'client_names': ['AlarmingClient'],
+        }
+        alarming_params.update(alarming_config)
+        return [alarming_params]
