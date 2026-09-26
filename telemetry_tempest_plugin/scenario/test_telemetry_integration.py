@@ -44,15 +44,21 @@ class TestTelemetryIntegration(manager.ScenarioTest):
     @classmethod
     def skip_checks(cls):
         super(TestTelemetryIntegration, cls).skip_checks()
+        try:
+            # NOTE(tkajinam): heat-tempest-plugin is required to load some
+            # options such as [service_available] heat.
+            import heat_tempest_plugin  # noqa: F401
+        except ImportError:
+            raise cls.skipException("heat-tempest-plugin is required")
         for name in ["aodh", "gnocchi", "nova", "heat",
                      "ceilometer", "glance"]:
             cls._check_service(name)
 
     @classmethod
     def _check_service(cls, name):
-        if not getattr(config.CONF.service_available, name, False):
-            raise cls.skipException("%s support is required" %
-                                    name.capitalize())
+        if not getattr(config.CONF.service_available, name):
+            raise cls.skipException("%s support is required"
+                                    % name.capitalize())
 
     @staticmethod
     def _get_endpoint(auth, service):
