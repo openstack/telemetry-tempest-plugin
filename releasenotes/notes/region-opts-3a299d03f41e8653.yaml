@@ -1,0 +1,8 @@
+---
+features:
+  - |
+    The following options have been added, to determine the region to look up
+    service endpoints.
+
+    - ``[alarming_plugin] region`` for aodh
+    - ``[metric] region`` for gnocchi

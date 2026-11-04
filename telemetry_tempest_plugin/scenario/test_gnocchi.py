@@ -34,11 +34,12 @@ class GnocchiGabbiTest(tempest.test.BaseTestCase):
             raise cls.skipException("Gnocchi support is required")
 
     def _prep_test(self, filename):
-        token = self.os_admin.auth_provider.get_token()
-        url = self.os_admin.auth_provider.base_url(
-            {'service': CONF.metric.catalog_type,
-             'endpoint_type': CONF.metric.endpoint_type,
-             'region': CONF.identity.region})
+        token, _ = auth_data = self.os_admin.auth_provider.get_auth()
+        url = self.os_admin.auth_provider.base_url({
+            'service': CONF.metric.catalog_type,
+            'endpoint_type': CONF.metric.endpoint_type,
+            'region': CONF.metric.region or CONF.identity.region,
+        }, auth_data)
 
         os.environ.update({
             "GNOCCHI_SERVICE_URL": url,
