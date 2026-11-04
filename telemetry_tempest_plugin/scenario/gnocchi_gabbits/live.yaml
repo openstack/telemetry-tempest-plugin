@@ -505,7 +505,8 @@ tests:
       response_json_paths:
           $.name: myresource
           $.attributes."awesome-stuff".type: bool
-          $.attributes.[*].`len`: 2
+          $.attributes."awesome-stuff".required: false
+          $.attributes.`keys`: ["display_name", "awesome-stuff"]
 
     - name: remove an attribute
       PATCH: $ENVIRON['GNOCCHI_SERVICE_URL']/v1/resource_type/myresource
@@ -517,8 +518,7 @@ tests:
       status: 200
       response_json_paths:
           $.name: myresource
-          $.attributes.display_name.type: string
-          $.attributes.[*].`len`: 1
+          $.attributes.`keys`: "display_name"
 
     - name: myresource resource bad accept
       desc: Expect 406 on bad accept type
