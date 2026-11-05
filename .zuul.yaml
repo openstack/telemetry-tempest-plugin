@@ -252,6 +252,30 @@
     required-projects: *aetos_required_projects
     vars: *aetos_vars
 
+- job:
+    name: telemetry-dsvm-integration-tracing
+    parent: telemetry-dsvm-integration-aetos
+    description: |
+      Run the telemetry-dsvm-integration-aetos job with the oslo.middleware
+      OpenTelemetry tracing middleware enabled for aodh-api and aetos during
+      the whole run, using Jaeger deployed by devstack-plugin-jaeger, and
+      verify afterwards that their traces were stored in Jaeger.
+    required-projects:
+      - openstack/devstack-plugin-jaeger
+    roles:
+      - zuul: openstack/devstack-plugin-jaeger
+    post-run: playbooks/verify-tracing.yaml
+    vars:
+      devstack_plugins:
+        devstack-plugin-jaeger: https://opendev.org/openstack/devstack-plugin-jaeger
+      devstack_services:
+        jaeger: true
+      devstack_localrc:
+        # Use the "token|conf_file|service_name" form of OSLO_TRACING_SERVICES
+        # as aodh and aetos are not services the plugin knows about. The value
+        # is quoted as it is written verbatim into localrc.
+        OSLO_TRACING_SERVICES: '"aodh-api|/etc/aodh/aodh.conf|aodh-api,aetos|/etc/aetos/aetos.conf|aetos"'
+
 - project:
     queue: telemetry
     templates:
@@ -268,6 +292,8 @@
         - telemetry-dsvm-integration-centos-9s-fips
         - telemetry-dsvm-integration-aetos
         - telemetry-dsvm-integration-aetos-ipv6-only
+        - telemetry-dsvm-integration-tracing:
+            voting: false
     gate:
       jobs:
         - telemetry-dsvm-integration
